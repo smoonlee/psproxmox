@@ -1,0 +1,92 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, for example 0.1.0'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Validate and package module
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            $version = '${{ inputs.version }}'
+          }
+          else {
+            $version = '${{ github.ref_name }}' -replace '^v', ''
+          }
+
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[A-Za-z0-9.-]+)?$') {
+            throw "Version '$version' is not a valid semantic version."
+          }
+
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Install Pester
+        shell: pwsh
+        run: |
+          Install-Module Pester -Scope CurrentUser -Force -SkipPublisherCheck
+
+      - name: Validate manifest version
+        shell: pwsh
+        run: |
+          $manifest = Import-PowerShellDataFile ./PSProxmox.psd1
+          $manifestVersion = [string]$manifest.ModuleVersion
+          $releaseVersion = '${{ steps.version.outputs.version }}' -replace '-.*$', ''
+
+          if ($manifestVersion -ne $releaseVersion) {
+            throw "Manifest version $manifestVersion does not match release version $releaseVersion."
+          }
+
+      - name: Validate changelog entry
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}' -replace '-.*$', ''
+          $changelog = Get-Content ./CHANGELOG.md -Raw
+          if ($changelog -notmatch "## \[$([regex]::Escape($version))\]") {
+            throw "CHANGELOG.md does not contain an entry for $version."
+          }
+
+      - name: Run tests
+        shell: pwsh
+        run: |
+          Invoke-Pester -CI
+
+      - name: Package module
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $staging = Join-Path $PWD 'dist/PSProxmox'
+          New-Item -ItemType Directory -Path $staging -Force | Out-Null
+
+          Copy-Item ./PSProxmox.psd1, ./PSProxmox.psm1, ./README.md, ./CHANGELOG.md -Destination $staging
+          Copy-Item ./Public, ./Private -Destination $staging -Recurse
+
+          Compress-Archive -Path $staging -DestinationPath "dist/PSProxmox-$version.zip" -Force
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: PSProxmox ${{ steps.version.outputs.version }}
+          tag_name: v${{ steps.version.outputs.version }}
+          files: dist/PSProxmox-${{ steps.version.outputs.version }}.zip
+          generate_release_notes: true
+          make_latest: true
