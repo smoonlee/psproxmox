@@ -65,6 +65,54 @@ jobs:
             throw "CHANGELOG.md does not contain an entry for $version."
           }
 
+      - name: Validate PR version labels
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $releaseVersion = '${{ steps.version.outputs.version }}'
+          $expectedLabels = @("version:$releaseVersion", "v$releaseVersion")
+          $repository = '${{ github.repository }}'
+
+          git fetch --tags --force
+          $currentTag = "v$releaseVersion"
+          $previousTag = git tag --sort=-creatordate |
+            Where-Object { $_ -ne $currentTag } |
+            Select-Object -First 1
+
+          $range = if ($previousTag) { "$previousTag..HEAD" } else { "HEAD" }
+          $commitShas = @(git rev-list $range)
+
+          $pullRequests = @{}
+          foreach ($sha in $commitShas) {
+            $prs = gh api `
+              -H 'Accept: application/vnd.github+json' `
+              -H 'X-GitHub-Api-Version: 2022-11-28' `
+              "/repos/$repository/commits/$sha/pulls" | ConvertFrom-Json
+
+            foreach ($pr in @($prs)) {
+              if ($pr.merged_at) {
+                $pullRequests[[string]$pr.number] = $pr
+              }
+            }
+          }
+
+          if ($pullRequests.Count -eq 0) {
+            throw "No merged pull requests were found in release range '$range'."
+          }
+
+          $missing = foreach ($pr in $pullRequests.Values) {
+            $labels = @($pr.labels | ForEach-Object { $_.name })
+            $hasVersionLabel = @($labels | Where-Object { $expectedLabels -contains $_ }).Count -gt 0
+            if (-not $hasVersionLabel) {
+              "#$($pr.number) '$($pr.title)' missing one of: $($expectedLabels -join ', ')"
+            }
+          }
+
+          if ($missing) {
+            throw "Release PR version label check failed:`n$($missing -join "`n")"
+          }
+
       - name: Run tests
         shell: pwsh
         run: |
