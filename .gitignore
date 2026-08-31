@@ -1,0 +1,16 @@
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+*.log
+
+# PowerShell build/test output
+TestResults/
+coverage/
+*.xml
+*.clixml
+
+# Editor folders
+.vscode/
+.idea/
