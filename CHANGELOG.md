@@ -4,6 +4,26 @@ All notable changes to PSProxmox will be documented in this file.
 
 This project follows semantic versioning while it is pre-1.0: minor versions may introduce MVP-level command changes, and patch versions should remain compatible bug fixes.
 
+## [0.2.0] - 2026-08-31
+
+### Added
+
+- Node, storage, ISO, and bridge discovery commands:
+  - `Get-ProxmoxNode`
+  - `Get-ProxmoxStorage`
+  - `Get-ProxmoxISO`
+  - `Get-ProxmoxNetworkBridge`
+- Expanded `New-ProxmoxVM` for practical VM creation:
+  - disk storage and size options
+  - disk bus selection
+  - disk format, SSD, and discard options
+  - ISO attachment and default ISO boot order
+  - BIOS/UEFI firmware selection
+  - machine type, OS type, SCSI controller, and QEMU guest agent settings
+  - cloud-init drive, user, password, IP, DNS, search domain, and SSH key settings
+  - template clone support with optional full clone
+- Explicit VMID availability validation when `-VMId` is supplied.
+
 ## [0.1.0] - 2026-08-31
 
 ### Added
