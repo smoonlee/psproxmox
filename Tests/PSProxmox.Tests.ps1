@@ -150,7 +150,20 @@ Describe 'VM creation payloads' {
 
 Describe 'Release workflow' {
     It 'grants pull request read permission for release validation' {
-        $workflow = Get-Content "$PSScriptRoot/../.github/workflows/release.yml" -Raw
-        $workflow | Should -Match '(?m)^permissions:\r?\n(?:[ \t]+\S.*\r?\n)*[ \t]+pull-requests:\s*read\s*$'
+        $lines = Get-Content "$PSScriptRoot/../.github/workflows/release.yml"
+        $trimmedLines = @($lines | ForEach-Object { $_.TrimEnd() })
+        $permissionsIndex = [Array]::IndexOf($trimmedLines, 'permissions:')
+
+        $permissionsIndex | Should -BeGreaterThan -1
+
+        $permissionLines = for ($i = $permissionsIndex + 1; $i -lt $lines.Count; $i++) {
+            if ($lines[$i] -notmatch '^\s+\S') {
+                break
+            }
+
+            $lines[$i].Trim()
+        }
+
+        @($permissionLines) | Should -Contain 'pull-requests: read'
     }
 }
