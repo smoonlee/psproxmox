@@ -136,3 +136,9 @@ Invoke-Pester
 ```
 
 CI runs Pester on Windows, Ubuntu, and macOS with PowerShell 7.
+
+## Releases
+
+Releases are tracked with `CHANGELOG.md` and GitHub Releases. The release workflow validates that the module manifest version and changelog entry match the release version, runs Pester, packages the module into a zip file, and attaches it to the GitHub release.
+
+PowerShell Gallery publishing is intentionally not part of the first MVP. Once the command surface has settled, a later release can add Gallery publishing for normal `Install-Module` and `Update-Module` update flows.
