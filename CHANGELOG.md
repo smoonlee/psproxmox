@@ -4,6 +4,14 @@ All notable changes to PSProxmox will be documented in this file.
 
 This project follows semantic versioning while it is pre-1.0: minor versions may introduce MVP-level command changes, and patch versions should remain compatible bug fixes.
 
+## [0.2.1] - 2026-08-31
+
+### Fixed
+
+- Hardened module export loading so packaged modules fail clearly if the `Public` command directory is missing.
+- Added tests that assert exported commands appear in `Get-Module PSProxmox` metadata and `Test-ModuleManifest`.
+- Added release package validation so GitHub Release artifacts are imported from the zip before publishing and must expose public commands.
+
 ## [0.2.0] - 2026-08-31
 
 ### Added

@@ -1,6 +1,6 @@
 @{
     RootModule = 'PSProxmox.psm1'
-    ModuleVersion = '0.2.0'
+    ModuleVersion = '0.2.1'
     GUID = '6c8bb756-55f7-43c1-9c9c-e8f6c9f3b4e1'
     Author = 'smoonlee'
     CompanyName = 'smoonlee'
@@ -39,7 +39,7 @@
         PSData = @{
             Tags = @('Proxmox', 'Virtualization', 'PowerShell')
             ProjectUri = 'https://github.com/smoonlee/psproxmox'
-            Prerelease = 'preview2'
+            Prerelease = 'preview3'
         }
     }
 }

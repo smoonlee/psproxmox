@@ -21,7 +21,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Resolve version
         id: version
@@ -82,8 +82,26 @@ jobs:
 
           Compress-Archive -Path $staging -DestinationPath "dist/PSProxmox-$version.zip" -Force
 
+      - name: Validate package exports
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $extractPath = Join-Path $PWD 'dist/package-check'
+          Expand-Archive -Path "dist/PSProxmox-$version.zip" -DestinationPath $extractPath -Force
+
+          $manifestPath = Get-ChildItem -Path $extractPath -Filter PSProxmox.psd1 -Recurse | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $manifestPath) {
+            throw 'Packaged module does not contain PSProxmox.psd1.'
+          }
+
+          Import-Module $manifestPath -Force
+          $module = Get-Module PSProxmox
+          if (-not $module -or $module.ExportedCommands.Count -eq 0) {
+            throw 'Packaged module imported without exported commands.'
+          }
+
       - name: Create GitHub release
-        uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           name: PSProxmox ${{ steps.version.outputs.version }}
           tag_name: v${{ steps.version.outputs.version }}
