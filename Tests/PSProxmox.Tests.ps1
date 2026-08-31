@@ -151,6 +151,6 @@ Describe 'VM creation payloads' {
 Describe 'Release workflow' {
     It 'grants pull request read permission for release validation' {
         $workflow = Get-Content "$PSScriptRoot/../.github/workflows/release.yml" -Raw
-        $workflow | Should -Match '(?ms)^permissions:\s+.*?^\s*pull-requests:\s*read\s*$'
+        $workflow | Should -Match '(?m)^permissions:\r?\n(?:[ \t]+\S.*\r?\n)*[ \t]+pull-requests:\s*read\s*$'
     }
 }
