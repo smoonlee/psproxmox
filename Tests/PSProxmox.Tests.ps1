@@ -15,6 +15,18 @@ Describe 'PSProxmox module' {
         $commands | Should -Contain 'Wait-ProxmoxTask'
     }
 
+    It 'reports exported commands in module metadata' {
+        $module = Get-Module PSProxmox
+        $module.ExportedCommands.Count | Should -BeGreaterThan 0
+        $module.ExportedCommands.Keys | Should -Contain 'New-ProxmoxVM'
+    }
+
+    It 'reports exported commands through the module manifest' {
+        $manifest = Test-ModuleManifest "$PSScriptRoot/../PSProxmox.psd1"
+        $manifest.ExportedCommands.Count | Should -BeGreaterThan 0
+        $manifest.ExportedCommands.Keys | Should -Contain 'Connect-ProxmoxServer'
+    }
+
     It 'creates and returns named API token connections' {
         $secret = ConvertTo-SecureString 'token-secret' -AsPlainText -Force
         $connection = Connect-ProxmoxServer -Server 'pve.example.test' -ApiTokenId 'root@pam!automation' -ApiTokenSecret $secret -Name 'lab' -DefaultNode 'pve01' -SkipCertificateCheck
