@@ -122,30 +122,53 @@ jobs:
         shell: pwsh
         run: |
           $version = '${{ steps.version.outputs.version }}'
-          $staging = Join-Path $PWD 'dist/PSProxmox'
+          $manifest = Import-PowerShellDataFile ./PSProxmox.psd1
+          $moduleVersion = [string]$manifest.ModuleVersion
+          $moduleRoot = Join-Path $PWD 'dist/module/PSProxmox'
+          $staging = Join-Path $moduleRoot $moduleVersion
           New-Item -ItemType Directory -Path $staging -Force | Out-Null
 
           Copy-Item ./PSProxmox.psd1, ./PSProxmox.psm1, ./README.md, ./CHANGELOG.md -Destination $staging
           Copy-Item ./Public, ./Private -Destination $staging -Recurse
 
-          Compress-Archive -Path $staging -DestinationPath "dist/PSProxmox-$version.zip" -Force
+          Compress-Archive -Path $moduleRoot -DestinationPath "dist/PSProxmox-$version.zip" -Force
 
       - name: Validate package exports
         shell: pwsh
         run: |
           $version = '${{ steps.version.outputs.version }}'
+          $manifest = Import-PowerShellDataFile ./PSProxmox.psd1
+          $moduleVersion = [string]$manifest.ModuleVersion
           $extractPath = Join-Path $PWD 'dist/package-check'
           Expand-Archive -Path "dist/PSProxmox-$version.zip" -DestinationPath $extractPath -Force
 
-          $manifestPath = Get-ChildItem -Path $extractPath -Filter PSProxmox.psd1 -Recurse | Select-Object -First 1 -ExpandProperty FullName
-          if (-not $manifestPath) {
+          $expectedManifestPath = Join-Path $extractPath "PSProxmox/$moduleVersion/PSProxmox.psd1"
+          if (-not (Test-Path -LiteralPath $expectedManifestPath)) {
             throw 'Packaged module does not contain PSProxmox.psd1.'
           }
 
-          Import-Module $manifestPath -Force
+          $env:PSModulePath = "$extractPath$([IO.Path]::PathSeparator)$env:PSModulePath"
+          $availableModule = Get-Module -ListAvailable PSProxmox |
+            Where-Object { $_.Version -eq [version]$moduleVersion } |
+            Select-Object -First 1
+
+          if (-not $availableModule) {
+            throw "Packaged module was not discoverable as PSProxmox $moduleVersion from PSModulePath."
+          }
+
+          if ($availableModule.ExportedCommands.Count -eq 0) {
+            throw 'Packaged module is discoverable, but Get-Module -ListAvailable reports no exported commands.'
+          }
+
+          Import-Module PSProxmox -RequiredVersion $moduleVersion -Force
           $module = Get-Module PSProxmox
           if (-not $module -or $module.ExportedCommands.Count -eq 0) {
             throw 'Packaged module imported without exported commands.'
+          }
+
+          $commands = @(Get-Command -Module PSProxmox)
+          if ($commands.Count -eq 0) {
+            throw 'Packaged module imported but Get-Command returned no exported commands.'
           }
 
       - name: Create GitHub release

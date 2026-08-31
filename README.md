@@ -11,6 +11,17 @@ git clone https://github.com/smoonlee/psproxmox.git
 Import-Module ./psproxmox/PSProxmox.psd1
 ```
 
+## Install from a GitHub Release
+
+Download the release zip, then expand it into your user module folder:
+
+```powershell
+$modulePath = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PowerShell/Modules'
+Expand-Archive .\PSProxmox-0.2.2.zip -DestinationPath $modulePath -Force
+Import-Module PSProxmox -RequiredVersion 0.2.2 -Force
+Get-Command -Module PSProxmox
+```
+
 ## Connect
 
 API tokens are recommended for automation:
