@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to PSProxmox will be documented in this file.
+
+This project follows semantic versioning while it is pre-1.0: minor versions may introduce MVP-level command changes, and patch versions should remain compatible bug fixes.
+
+## [0.1.0] - 2026-08-31
+
+### Added
+
+- Initial PowerShell module scaffold with `Public`, `Private`, `Tests`, and GitHub Actions structure.
+- Module manifest and loader for `PSProxmox`.
+- Proxmox connection objects with multi-server support and `-Connection` endpoint selection.
+- API token and username/password authentication paths.
+- SecretManagement-backed credential commands:
+  - `Save-ProxmoxCredential`
+  - `Get-ProxmoxCredential`
+  - `Remove-ProxmoxCredential`
+- Core private API invocation helpers.
+- Task and UPID helper commands:
+  - `Get-ProxmoxTask`
+  - `Wait-ProxmoxTask`
+- VM lifecycle commands:
+  - `Get-ProxmoxVM`
+  - `New-ProxmoxVM`
+  - `Start-ProxmoxVM`
+  - `Stop-ProxmoxVM`
+  - `Restart-ProxmoxVM`
+  - `Remove-ProxmoxVM`
+- Optional VMID auto-allocation in `New-ProxmoxVM` using Proxmox `/cluster/nextid` first, with `/cluster/resources` max VMID plus one fallback.
+- VM network adapter and VLAN support in `New-ProxmoxVM`.
+- VM NIC management commands:
+  - `Get-ProxmoxVMNetworkAdapter`
+  - `Add-ProxmoxVMNetworkAdapter`
+  - `Set-ProxmoxVMNetworkAdapter`
+  - `Remove-ProxmoxVMNetworkAdapter`
+- Initial README usage examples.
+- Initial Pester tests for module exports, connection objects, NIC formatting/parsing, and VMID allocation fallback behavior.
