@@ -10,6 +10,7 @@ This project follows semantic versioning while it is pre-1.0: minor versions may
 
 - Changed the GitHub Release zip layout so it expands into the standard PowerShell module path shape: `PSProxmox/<version>/`.
 - Strengthened release validation to import the module by name from an extracted zip through `PSModulePath`, matching a normal manual install.
+- Added the PR metadata permission required by the release label gate.
 - Added release install guidance for validating exported commands with `Get-Command -Module PSProxmox`.
 
 ## [0.2.1] - 2026-08-31
