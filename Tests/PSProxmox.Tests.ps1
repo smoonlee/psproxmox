@@ -6,6 +6,10 @@ Describe 'PSProxmox module' {
     It 'exports the expected public commands' {
         $commands = Get-Command -Module PSProxmox | Select-Object -ExpandProperty Name
         $commands | Should -Contain 'Connect-ProxmoxServer'
+        $commands | Should -Contain 'Get-ProxmoxNode'
+        $commands | Should -Contain 'Get-ProxmoxStorage'
+        $commands | Should -Contain 'Get-ProxmoxISO'
+        $commands | Should -Contain 'Get-ProxmoxNetworkBridge'
         $commands | Should -Contain 'New-ProxmoxVM'
         $commands | Should -Contain 'Add-ProxmoxVMNetworkAdapter'
         $commands | Should -Contain 'Wait-ProxmoxTask'
@@ -45,6 +49,15 @@ Describe 'Network adapter formatting' {
     }
 }
 
+Describe 'Disk formatting' {
+    It 'formats a Proxmox disk definition' {
+        InModuleScope PSProxmox {
+            Format-ProxmoxDisk -Storage local-lvm -SizeGB 32 -Format Qcow2 -SSD -Discard |
+                Should -Be 'local-lvm:32,format=qcow2,ssd=1,discard=on'
+        }
+    }
+}
+
 Describe 'VMID allocation' {
     It 'uses the Proxmox nextid endpoint when it returns a value' {
         InModuleScope PSProxmox {
@@ -63,6 +76,62 @@ Describe 'VMID allocation' {
                 )
             }
             Get-ProxmoxNextVMId -Connection ([pscustomobject]@{}) | Should -Be 206
+        }
+    }
+
+    It 'detects when a VMID is already in use' {
+        InModuleScope PSProxmox {
+            Mock Invoke-ProxmoxApiRequest {
+                @(
+                    [pscustomobject]@{ vmid = 101 },
+                    [pscustomobject]@{ vmid = 205 }
+                )
+            }
+
+            Test-ProxmoxVMIdAvailable -Connection ([pscustomobject]@{}) -VMId 205 | Should -BeFalse
+            Test-ProxmoxVMIdAvailable -Connection ([pscustomobject]@{}) -VMId 206 | Should -BeTrue
+        }
+    }
+}
+
+Describe 'VM creation payloads' {
+    It 'creates ISO and cloud-init configuration in the VM create body' {
+        InModuleScope PSProxmox {
+            $connection = [pscustomobject]@{
+                PSTypeName = 'PSProxmox.Connection'
+                Id = 'test'
+                DefaultNode = 'pve01'
+            }
+            $script:createBody = $null
+
+            Mock Test-ProxmoxVMIdAvailable { $true }
+            Mock Invoke-ProxmoxApiRequest {
+                $script:createBody = $Body
+                'UPID:pve01:00000001'
+            } -ParameterFilter { $Path -eq '/nodes/pve01/qemu' }
+
+            New-ProxmoxVM `
+                -Connection $connection `
+                -Node pve01 `
+                -VMId 300 `
+                -Name ubuntu01 `
+                -Storage local-lvm `
+                -DiskGB 32 `
+                -DiskFormat Qcow2 `
+                -Iso 'local:iso/ubuntu.iso' `
+                -CloudInit `
+                -CloudInitUser simon `
+                -IPAddress 'dhcp' `
+                -QemuGuestAgent |
+                Out-Null
+
+            $script:createBody.vmid | Should -Be 300
+            $script:createBody.scsi0 | Should -Be 'local-lvm:32,format=qcow2'
+            $script:createBody.ide2 | Should -Be 'local:iso/ubuntu.iso,media=cdrom'
+            $script:createBody.ide3 | Should -Be 'local-lvm:cloudinit'
+            $script:createBody.ciuser | Should -Be 'simon'
+            $script:createBody.ipconfig0 | Should -Be 'ip=dhcp'
+            $script:createBody.agent | Should -Be 1
         }
     }
 }

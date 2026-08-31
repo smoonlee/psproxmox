@@ -2,7 +2,7 @@
 
 PSProxmox is a PowerShell 7 module for managing Proxmox VE from scripts and automation. The module uses PowerShell-native cmdlet names and object flow, with explicit `-Connection` support for multi-server environments and `-Node` for Proxmox node targeting.
 
-This repository is in early preview. The first implementation focuses on connection management, credential storage, API helpers, task handling, VM lifecycle commands, VMID auto-allocation, and VM network adapter configuration.
+This repository is in early preview. The current MVP focuses on connection management, credential storage, API helpers, discovery, task handling, VM lifecycle commands, VMID auto-allocation, VM creation, and VM network adapter configuration.
 
 ## Install from source
 
@@ -61,6 +61,8 @@ New-ProxmoxVM `
     -Node pve01 `
     -ProcessorCount 4 `
     -MemoryGB 8 `
+    -Storage local-lvm `
+    -DiskGB 64 `
     -Bridge vmbr0 `
     -VlanId 20 `
     -Wait
@@ -90,6 +92,69 @@ New-ProxmoxVM `
         @{ Model = 'VirtIO'; Bridge = 'vmbr0' },
         @{ Model = 'VirtIO'; Bridge = 'vmbr1'; VlanId = 20; Trunks = 10,20,30 }
     )
+```
+
+Create an ISO-backed VM:
+
+```powershell
+New-ProxmoxVM `
+    -Name ubuntu-install `
+    -Node pve01 `
+    -ProcessorCount 4 `
+    -MemoryGB 8 `
+    -Storage local-lvm `
+    -DiskGB 64 `
+    -Iso 'local:iso/ubuntu-24.04-live-server-amd64.iso' `
+    -Firmware OVMF `
+    -QemuGuestAgent `
+    -Wait
+```
+
+Create a cloud-init VM:
+
+```powershell
+$cloudPassword = Read-Host 'Cloud-init password' -AsSecureString
+
+New-ProxmoxVM `
+    -Name ubuntu-cloud01 `
+    -Node pve01 `
+    -ProcessorCount 2 `
+    -MemoryGB 4 `
+    -Storage local-lvm `
+    -DiskGB 40 `
+    -CloudInit `
+    -CloudInitUser simon `
+    -CloudInitPassword $cloudPassword `
+    -IPAddress 'dhcp' `
+    -NameServer 1.1.1.1,8.8.8.8 `
+    -SshPublicKey (Get-Content ~/.ssh/id_rsa.pub) `
+    -Wait
+```
+
+Clone from a template:
+
+```powershell
+New-ProxmoxVM `
+    -TemplateVMId 9000 `
+    -Name app01 `
+    -Node pve01 `
+    -Storage local-lvm `
+    -FullClone `
+    -ProcessorCount 2 `
+    -MemoryGB 4 `
+    -CloudInit `
+    -IPAddress 'dhcp' `
+    -Start `
+    -Wait
+```
+
+## Discovery
+
+```powershell
+Get-ProxmoxNode
+Get-ProxmoxStorage -Node pve01
+Get-ProxmoxISO -Node pve01 -Storage local
+Get-ProxmoxNetworkBridge -Node pve01
 ```
 
 ## VM lifecycle

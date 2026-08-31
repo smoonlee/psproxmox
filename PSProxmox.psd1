@@ -1,6 +1,6 @@
 @{
     RootModule = 'PSProxmox.psm1'
-    ModuleVersion = '0.1.0'
+    ModuleVersion = '0.2.0'
     GUID = '6c8bb756-55f7-43c1-9c9c-e8f6c9f3b4e1'
     Author = 'smoonlee'
     CompanyName = 'smoonlee'
@@ -14,6 +14,10 @@
         'Disconnect-ProxmoxServer',
         'Get-ProxmoxConnection',
         'Get-ProxmoxCredential',
+        'Get-ProxmoxISO',
+        'Get-ProxmoxNetworkBridge',
+        'Get-ProxmoxNode',
+        'Get-ProxmoxStorage',
         'Get-ProxmoxTask',
         'Get-ProxmoxVM',
         'Get-ProxmoxVMNetworkAdapter',
@@ -35,7 +39,7 @@
         PSData = @{
             Tags = @('Proxmox', 'Virtualization', 'PowerShell')
             ProjectUri = 'https://github.com/smoonlee/psproxmox'
-            Prerelease = 'preview1'
+            Prerelease = 'preview2'
         }
     }
 }
