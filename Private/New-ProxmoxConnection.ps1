@@ -1,4 +1,5 @@
 function New-ProxmoxConnection {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Only builds an in-memory object; Connect-ProxmoxServer registers it.')]
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
@@ -36,6 +37,7 @@ function New-ProxmoxConnection {
         DefaultNode = $DefaultNode
         Session = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
         CsrfPreventionToken = $null
+        TicketIssuedAt = $null
         ConnectedAt = [datetimeoffset]::UtcNow
     }
 

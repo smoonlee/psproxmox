@@ -135,7 +135,7 @@ jobs:
           $staging = Join-Path $moduleRoot $moduleVersion
           New-Item -ItemType Directory -Path $staging -Force | Out-Null
 
-          Copy-Item ./PSProxmox.psd1, ./PSProxmox.psm1, ./README.md, ./CHANGELOG.md -Destination $staging
+          Copy-Item ./PSProxmox.psd1, ./PSProxmox.psm1, ./PSProxmox.Format.ps1xml, ./README.md, ./CHANGELOG.md -Destination $staging
           Copy-Item ./Public, ./Private -Destination $staging -Recurse
 
           Compress-Archive -Path $moduleRoot -DestinationPath "dist/PSProxmox-$version.zip" -Force
