@@ -35,6 +35,59 @@ Describe 'PSProxmox module' {
         $connection.BaseUri | Should -Be 'https://pve.example.test:8006/api2/json'
         (Get-ProxmoxConnection -Name 'lab').DefaultNode | Should -Be 'pve01'
     }
+
+    It 'unwraps SecureString values from a saved API token secret' {
+        InModuleScope PSProxmox {
+            Mock Get-ProxmoxSecret {
+                @{
+                    ApiTokenId = ConvertTo-SecureString 'root@pam!automation' -AsPlainText -Force
+                    ApiTokenSecret = ConvertTo-SecureString 'token-secret' -AsPlainText -Force
+                }
+            }
+            Mock Get-ProxmoxSecretInfo { $null }
+
+            $connection = Connect-ProxmoxServer -Server 'pve.example.test' -CredentialName 'lab-token' -Name 'saved'
+
+            $connection.ApiTokenId | Should -Be 'root@pam!automation'
+            ConvertTo-ProxmoxPlainText -SecureString $connection.ApiTokenSecret | Should -Be 'token-secret'
+        }
+    }
+
+    It 'removes a saved credential from the vault that holds it' {
+        InModuleScope PSProxmox {
+            foreach ($command in 'Get-SecretInfo', 'Remove-Secret') {
+                if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
+                    New-Item -Path "Function:\global:$command" -Value { param($Name, $Vault) } | Out-Null
+                }
+            }
+            Mock Get-Module { [pscustomobject]@{ Name = 'Microsoft.PowerShell.SecretManagement' } } -ParameterFilter { $ListAvailable }
+            Mock Import-Module {} -ParameterFilter { $Name -eq 'Microsoft.PowerShell.SecretManagement' }
+            Mock Get-SecretInfo { [pscustomobject]@{ Name = 'lab-token'; VaultName = 'LocalStore' } }
+            Mock Remove-Secret {}
+
+            Remove-ProxmoxCredential -Name 'lab-token'
+
+            Should -Invoke Remove-Secret -Times 1 -Exactly -ParameterFilter { $Name -eq 'lab-token' -and $Vault -eq 'LocalStore' }
+        }
+    }
+
+    It 'redacts the API token secret from request errors' {
+        InModuleScope PSProxmox {
+            Mock Invoke-RestMethod { throw "bad header PVEAPIToken=$($Headers.Authorization)" }
+            $connection = [pscustomobject]@{
+                BaseUri = 'https://pve.example.test:8006/api2/json'
+                ApiTokenId = 'root@pam!automation'
+                ApiTokenSecret = ConvertTo-SecureString 'super-secret-value' -AsPlainText -Force
+                Session = $null
+                SkipCertificateCheck = $false
+            }
+
+            $message = try { Invoke-ProxmoxApiRequest -Connection $connection -Method Get -Path '/nodes' } catch { $_.Exception.Message }
+
+            $message | Should -Not -Match 'super-secret-value'
+            $message | Should -Match '\*\*\*'
+        }
+    }
 }
 
 Describe 'Network adapter formatting' {

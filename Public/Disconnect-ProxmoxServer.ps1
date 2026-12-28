@@ -1,4 +1,27 @@
 function Disconnect-ProxmoxServer {
+    <#
+    .SYNOPSIS
+    Removes a Proxmox connection from the session.
+
+    .DESCRIPTION
+    Removes a connection created by Connect-ProxmoxServer. If it was the default connection, another remaining connection becomes the default.
+
+    .PARAMETER Connection
+    Connection to remove: a connection object or its name. Defaults to the default connection. Accepts connection objects from the pipeline.
+
+    .EXAMPLE
+    Disconnect-ProxmoxServer -Connection lab
+
+    Removes the connection named lab.
+
+    .EXAMPLE
+    Get-ProxmoxConnection | Disconnect-ProxmoxServer
+
+    Removes all connections.
+
+    .LINK
+    https://github.com/smoonlee/psproxmox/blob/main/docs/commands.md
+    #>
     [CmdletBinding(SupportsShouldProcess)]
     param(
         [Parameter(ValueFromPipeline)]

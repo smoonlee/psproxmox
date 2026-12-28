@@ -1,4 +1,4 @@
-function Add-ProxmoxVMConfigParameters {
+function Add-ProxmoxVMConfigParameter {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]

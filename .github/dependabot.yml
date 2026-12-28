@@ -14,3 +14,10 @@ updates:
       - dependencies
       - github-actions
     open-pull-requests-limit: 5
+    # Wait a week after a release before proposing it, so a compromised or broken release is likely caught first.
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"

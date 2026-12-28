@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" role="img" aria-labelledby="title desc">
+  <title id="title">PSProxmox architecture</title>
+  <desc id="desc">PowerShell scripts call PSProxmox public cmdlets. Cmdlets resolve a connection, optionally loaded from a SecretManagement vault, and send requests through Invoke-ProxmoxApiRequest over HTTPS to the Proxmox VE REST API, which manages nodes, VMs, containers, storage, networks, firewalls, cluster features, and tasks.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#111B2E"/>
+    </linearGradient>
+    <linearGradient id="ps" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2F6FDB"/>
+      <stop offset="1" stop-color="#5391FE"/>
+    </linearGradient>
+    <linearGradient id="pve" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E57000"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#F59E0B"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+      .mono, .mono text { font-family: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace; }
+      .h1 { font-size: 28px; font-weight: 700; fill: #F8FAFC; }
+      .sub { font-size: 14px; fill: #94A3B8; }
+      .card-title { font-size: 15px; font-weight: 600; fill: #F8FAFC; }
+      .label { font-size: 12px; fill: #CBD5E1; }
+      .muted { font-size: 11px; fill: #94A3B8; }
+      .chip { font-size: 12px; font-weight: 600; fill: #E2E8F0; }
+      .code { font-size: 11.5px; fill: #BFDBFE; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="560" rx="18" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <text x="40" y="52" class="h1">PSProxmox</text>
+  <text x="212" y="52" class="sub">PowerShell 7 automation for Proxmox VE</text>
+  <rect x="40" y="66" width="120" height="3" rx="1.5" fill="url(#ps)"/>
+  <rect x="160" y="66" width="60" height="3" rx="1.5" fill="url(#pve)"/>
+
+  <!-- Column 1: scripts -->
+  <g>
+    <rect x="40" y="100" width="200" height="250" rx="12" fill="#1E293B" stroke="#334155"/>
+    <rect x="40" y="100" width="200" height="36" rx="12" fill="url(#ps)"/>
+    <rect x="40" y="124" width="200" height="12" fill="url(#ps)"/>
+    <text x="56" y="123" class="card-title">Your scripts</text>
+    <text x="56" y="160" class="muted">PowerShell 7.2+ · any OS</text>
+    <g class="mono code">
+      <text x="56" y="190">Connect-ProxmoxServer</text>
+      <text x="56" y="214">Get-ProxmoxNode</text>
+      <text x="56" y="238">Get-ProxmoxStorage</text>
+      <text x="56" y="262">Set-ProxmoxVM</text>
+      <text x="56" y="286">Checkpoint-ProxmoxVM</text>
+      <text x="56" y="310">Wait-ProxmoxTask</text>
+    </g>
+    <text x="56" y="334" class="muted">Objects in, objects out</text>
+  </g>
+
+  <!-- Column 1: vault -->
+  <g>
+    <rect x="40" y="380" width="200" height="120" rx="12" fill="#1E293B" stroke="#334155"/>
+    <text x="56" y="408" class="card-title">SecretManagement</text>
+    <text x="56" y="430" class="label">Saved API tokens or</text>
+    <text x="56" y="446" class="label">PSCredentials, by name</text>
+    <text x="56" y="474" class="mono code">-CredentialName lab</text>
+    <text x="56" y="490" class="muted">Secrets never stored in code</text>
+  </g>
+
+  <!-- Column 2: module -->
+  <g>
+    <rect x="290" y="100" width="400" height="400" rx="14" fill="#0F1A2E" stroke="#5391FE" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="308" y="126" class="card-title">PSProxmox module</text>
+    <text x="672" y="126" class="muted" text-anchor="end">152 public cmdlets</text>
+
+    <!-- Cmdlet chips -->
+    <g>
+      <rect x="308" y="142" width="116" height="38" rx="8" fill="#1E3A8A" stroke="#3B82F6"/>
+      <text x="366" y="166" class="chip" text-anchor="middle">Connections</text>
+      <rect x="432" y="142" width="116" height="38" rx="8" fill="#1E3A8A" stroke="#3B82F6"/>
+      <text x="490" y="166" class="chip" text-anchor="middle">Firewall</text>
+      <rect x="556" y="142" width="116" height="38" rx="8" fill="#1E3A8A" stroke="#3B82F6"/>
+      <text x="614" y="166" class="chip" text-anchor="middle">Users &amp; access</text>
+      <rect x="308" y="188" width="116" height="38" rx="8" fill="#1E3A8A" stroke="#3B82F6"/>
+      <text x="366" y="212" class="chip" text-anchor="middle">VMs &amp; containers</text>
+      <rect x="432" y="188" width="116" height="38" rx="8" fill="#1E3A8A" stroke="#3B82F6"/>
+      <text x="490" y="212" class="chip" text-anchor="middle">Disks &amp; backups</text>
+      <rect x="556" y="188" width="116" height="38" rx="8" fill="#1E3A8A" stroke="#3B82F6"/>
+      <text x="614" y="212" class="chip" text-anchor="middle">Hosts &amp; cluster</text>
+    </g>
+
+    <line x1="490" y1="232" x2="490" y2="254" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- Registry + task polling -->
+    <rect x="308" y="258" width="178" height="82" rx="10" fill="#1E293B" stroke="#334155"/>
+    <text x="322" y="282" class="card-title">Connection registry</text>
+    <text x="322" y="302" class="label">Multiple servers · default</text>
+    <text x="322" y="318" class="mono muted">-Connection  -Node</text>
+
+    <rect x="494" y="258" width="178" height="82" rx="10" fill="#1E293B" stroke="#334155"/>
+    <text x="508" y="282" class="card-title">Task polling</text>
+    <text x="508" y="302" class="label">UPID → status → result</text>
+    <text x="508" y="318" class="mono muted">-Wait  -TimeoutSeconds</text>
+
+    <line x1="490" y1="346" x2="490" y2="368" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- API layer -->
+    <rect x="308" y="372" width="364" height="110" rx="10" fill="#1E293B" stroke="#5391FE"/>
+    <text x="322" y="396" class="card-title mono" style="font-size:14px">Invoke-ProxmoxApiRequest</text>
+    <circle cx="328" cy="418" r="3" fill="#5391FE"/>
+    <text x="338" y="422" class="label">API token header, or login ticket + CSRF token</text>
+    <circle cx="328" cy="440" r="3" fill="#5391FE"/>
+    <text x="338" y="444" class="label">Form-encoded bodies · unwraps the data envelope</text>
+    <circle cx="328" cy="462" r="3" fill="#5391FE"/>
+    <text x="338" y="466" class="label">Token secrets redacted from error messages</text>
+  </g>
+
+  <!-- Column 3: Proxmox -->
+  <g>
+    <rect x="740" y="100" width="220" height="400" rx="12" fill="#1E293B" stroke="#334155"/>
+    <rect x="740" y="100" width="220" height="36" rx="12" fill="url(#pve)"/>
+    <rect x="740" y="124" width="220" height="12" fill="url(#pve)"/>
+    <text x="756" y="123" class="card-title">Proxmox VE</text>
+    <text x="756" y="162" class="label">REST API</text>
+    <text x="756" y="180" class="mono code" style="fill:#FED7AA">:8006/api2/json</text>
+
+    <g>
+      <rect x="756" y="198" width="188" height="34" rx="8" fill="#3B2410" stroke="#E57000"/>
+      <text x="850" y="220" class="chip" text-anchor="middle">Nodes &amp; cluster</text>
+      <rect x="756" y="240" width="188" height="34" rx="8" fill="#3B2410" stroke="#E57000"/>
+      <text x="850" y="262" class="chip" text-anchor="middle">VMs &amp; LXC containers</text>
+      <rect x="756" y="282" width="188" height="34" rx="8" fill="#3B2410" stroke="#E57000"/>
+      <text x="850" y="304" class="chip" text-anchor="middle">Storage, ISOs &amp; backups</text>
+      <rect x="756" y="324" width="188" height="34" rx="8" fill="#3B2410" stroke="#E57000"/>
+      <text x="850" y="346" class="chip" text-anchor="middle">Network bridges &amp; VLANs</text>
+      <rect x="756" y="366" width="188" height="34" rx="8" fill="#3B2410" stroke="#E57000"/>
+      <text x="850" y="388" class="chip" text-anchor="middle">Users, tokens &amp; tasks</text>
+    </g>
+    <text x="756" y="432" class="muted">Auth: API token (recommended)</text>
+    <text x="756" y="450" class="muted">or user + password ticket</text>
+    <text x="756" y="478" class="muted">Self-signed certs: -SkipCertificateCheck</text>
+  </g>
+
+  <!-- Flows -->
+  <line x1="244" y1="186" x2="302" y2="186" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M244,440 C270,440 270,300 302,300" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  <text x="250" y="398" class="muted" transform="rotate(-90 254 398)">saved secrets</text>
+
+  <line x1="676" y1="427" x2="736" y2="427" stroke="#F59E0B" stroke-width="2.5" marker-start="url(#arrow-orange)" marker-end="url(#arrow-orange)"/>
+  <text x="715" y="414" class="muted" text-anchor="middle">HTTPS</text>
+
+  <!-- Footer -->
+  <text x="40" y="534" class="muted">Pester unit tests mock the API · opt-in integration tests run against a real host</text>
+  <text x="960" y="534" class="muted" text-anchor="end">github.com/smoonlee/psproxmox</text>
+</svg>

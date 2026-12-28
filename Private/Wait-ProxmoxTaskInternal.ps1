@@ -19,6 +19,11 @@ function Wait-ProxmoxTaskInternal {
     do {
         $status = Invoke-ProxmoxApiRequest -Connection $Connection -Method Get -Path "/nodes/$Node/tasks/$UPID/status"
         if ($status.status -eq 'stopped') {
+            # Proxmox counts 'WARNINGS: <n>' as success with warnings, not as a failure.
+            if ($status.exitstatus -like 'WARNINGS*') {
+                Write-Warning "Proxmox task $UPID finished with $($status.exitstatus.ToLowerInvariant()). See its log in the Proxmox web UI."
+                return $status
+            }
             if ($status.exitstatus -and $status.exitstatus -ne 'OK') {
                 throw "Proxmox task $UPID failed with exit status '$($status.exitstatus)'."
             }

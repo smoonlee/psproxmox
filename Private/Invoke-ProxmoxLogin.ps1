@@ -26,4 +26,5 @@ function Invoke-ProxmoxLogin {
     $cookie = [System.Net.Cookie]::new('PVEAuthCookie', $response.ticket, '/', $Connection.Server)
     $Connection.Session.Cookies.Add(([uri]$Connection.BaseUri), $cookie)
     $Connection.CsrfPreventionToken = $response.CSRFPreventionToken
+    $Connection | Add-Member -NotePropertyName TicketIssuedAt -NotePropertyValue ([datetime]::UtcNow) -Force
 }
