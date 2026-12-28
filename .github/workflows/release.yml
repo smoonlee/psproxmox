@@ -22,7 +22,11 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history and tags, so the PR label check can list the commits since the previous release.
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Resolve version
         id: version
@@ -66,6 +70,16 @@ jobs:
             throw "CHANGELOG.md does not contain an entry for $version."
           }
 
+      - name: Extract release notes
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}' -replace '-.*$', ''
+          $lines = Get-Content ./CHANGELOG.md
+          $start = [array]::FindIndex($lines, [Predicate[string]] { param($line) $line -match "^## \[$([regex]::Escape($version))\]" })
+          $end = [array]::FindIndex($lines, $start + 1, [Predicate[string]] { param($line) $line -match '^## \[' })
+          if ($end -lt 0) { $end = $lines.Count }
+          $lines[($start + 1)..($end - 1)] -join "`n" | Set-Content -Path "$env:RUNNER_TEMP/release-notes.md"
+
       - name: Validate PR version labels
         shell: pwsh
         env:
@@ -75,7 +89,6 @@ jobs:
           $expectedLabels = @("version:$releaseVersion", "v$releaseVersion")
           $repository = '${{ github.repository }}'
 
-          git fetch --tags --force
           $currentTag = "v$releaseVersion"
           $previousTag = git tag --sort=-creatordate |
             Where-Object { $_ -ne $currentTag } |
@@ -109,6 +122,8 @@ jobs:
           }
 
           $missing = foreach ($pr in $pullRequests.Values) {
+            # Dependency updates from bots don't change the module, so they don't need a version label.
+            if ($pr.user.type -eq 'Bot') { continue }
             $labels = @($pr.labels | ForEach-Object { $_.name })
             $hasVersionLabel = @($labels | Where-Object { $expectedLabels -contains $_ }).Count -gt 0
             if (-not $hasVersionLabel) {
@@ -179,11 +194,11 @@ jobs:
           }
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           name: PSProxmox ${{ steps.version.outputs.version }}
           tag_name: v${{ steps.version.outputs.version }}
-          body_path: CHANGELOG.md
+          body_path: ${{ runner.temp }}/release-notes.md
           files: dist/PSProxmox-${{ steps.version.outputs.version }}.zip
           generate_release_notes: true
           append_body: true
